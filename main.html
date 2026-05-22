@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Link - Réseau Social de Voyage</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <!-- LOGIN VIEW -->
+        <section id="view-login" class="view active full-flex">
+            <div class="login-container">
+                <h1 class="logo-text huge"><i class="fa-solid fa-link"></i>ink-</h1>
+                <p class="tagline">Connect with travelers around the world.</p>
+                <div class="login-box">
+                    <h3>Choose an account to connect:</h3>
+                    <div id="login-users-list" class="user-select-list">
+                        <!-- Login options injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT -->
+        <main id="content" style="display:none;">
+            <!-- VIEW: HOME -->
+            <section id="view-home" class="view">
+                <header class="main-header flex-between">
+                    <h2>For you</h2>
+                    <button id="open-create-modal" class="icon-btn add-post-btn"><i class="fa-regular fa-square-plus"></i></button>
+                </header>
+                <div class="scroll-content hide-scrollbar">
+                    <div id="feed-container">
+                        <!-- Posts dynamically injected here -->
+                    </div>
+                    <div class="bottom-spacer"></div>
+                </div>
+            </section>
+
+            <!-- VIEW: TRIPS -->
+            <section id="view-trips" class="view">
+                <header class="main-header with-search">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="trip-search-input" placeholder="Search Destination (ex: Paris)">
+                    </div>
+                    <div class="flex-between">
+                        <h2>Suggestions</h2>
+                        <button id="open-create-trip-modal" class="icon-btn add-post-btn"><i class="fa-regular fa-square-plus"></i></button>
+                    </div>
+                </header>
+                <div class="scroll-content hide-scrollbar" id="suggestions-container">
+                    <!-- Dynamically injected here -->
+                    <div class="bottom-spacer"></div>
+                </div>
+            </section>
+
+            <!-- VIEW: MESSAGES -->
+            <section id="view-messages" class="view">
+                <header class="main-header flex-between">
+                    <h2>Messages</h2>
+                    <button id="open-create-group-modal" class="icon-btn add-post-btn"><i class="fa-solid fa-users"></i></button>
+                </header>
+                <div class="scroll-content hide-scrollbar messages-list" id="messages-list-container">
+                    <!-- Conversations dynamically injected here -->
+                    <div class="bottom-spacer"></div>
+                </div>
+            </section>
+
+            <!-- VIEW: PROFILE -->
+            <section id="view-profile" class="view">
+                <header class="profile-header">
+                    <button class="icon-btn" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+                    <h1 class="logo-text"><i class="fa-solid fa-link"></i>ink-</h1>
+                    <button class="icon-btn" id="edit-profile-btn"><i class="fa-solid fa-pen"></i></button>
+                </header>
+                <div class="scroll-content hide-scrollbar">
+                    <div class="profile-info-section" id="profile-header-container">
+                        <!-- Profile dynamically injected -->
+                    </div>
+                    <div class="profile-tabs">
+                        <div class="tab active"><i class="fa-solid fa-plane-departure"></i></div>
+                        <div class="tab"><i class="fa-solid fa-plane-arrival"></i></div>
+                    </div>
+                    <div class="stats-banner">
+                        <p><strong id="profile-visited-count">0</strong> Countries visited using Link-</p>
+                    </div>
+                    <div id="profile-posts-container">
+                         <!-- User's posts dynamically injected -->
+                    </div>
+                    <div class="bottom-spacer"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav id="bottom-bar" style="display:none;">
+            <div class="nav-container">
+                <div class="nav-indicator"></div>
+                <button class="nav-item active" data-target="view-home">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="nav-label">HOME</span>
+                </button>
+                <button class="nav-item" data-target="view-trips">
+                    <i class="fa-solid fa-plane"></i>
+                    <span class="nav-label">TRIPS</span>
+                </button>
+                <button class="nav-item" data-target="view-messages">
+                    <i class="fa-solid fa-comment"></i>
+                    <span class="nav-label">MESSAGES</span>
+                </button>
+                <button class="nav-item" data-target="view-profile">
+                    <i class="fa-solid fa-user"></i>
+                    <span class="nav-label">PROFILE</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- CREATE POST MODAL -->
+        <div id="create-post-modal" class="modal-overlay">
+            <div class="modal-content slide-up">
+                <div class="modal-header">
+                    <h3>New Post</h3>
+                    <button id="close-post-modal" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body scroll-content hide-scrollbar">
+                    <input type="file" id="post-image-input" accept="image/*" hidden>
+                    
+                    <label for="post-image-input" class="image-upload-label" id="upload-placeholder">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Upload photo from your device</span>
+                    </label>
+
+                    <div id="image-preview-container" style="display:none;">
+                        <img id="image-preview" src="" alt="Preview">
+                        <button id="remove-image-btn" class="icon-btn remove-btn"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="post-location" class="form-input" placeholder="e.g. Paris, France">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Caption & Tags</label>
+                        <textarea id="post-caption" class="form-input" placeholder="What are you up to?..."></textarea>
+                    </div>
+
+                    <button id="publish-btn" class="primary-btn">Publish to Feed</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CREATE GROUP MODAL -->
+        <div id="create-group-modal" class="modal-overlay">
+            <div class="modal-content slide-up">
+                <div class="modal-header">
+                    <h3>New Group Chat</h3>
+                    <button id="close-group-modal" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body scroll-content hide-scrollbar">
+                    <div class="form-group">
+                        <label>Group Name</label>
+                        <input type="text" id="group-name-input" class="form-input" placeholder="e.g. Paris Trip 2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Select Members</label>
+                        <div id="group-members-list" class="user-select-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                    <button id="create-group-btn" class="primary-btn">Create Group</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EDIT PROFILE MODAL -->
+        <div id="edit-profile-modal" class="modal-overlay">
+            <div class="modal-content slide-up">
+                <div class="modal-header">
+                    <h3>Edit Profile</h3>
+                    <button id="close-edit-profile-modal" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body scroll-content hide-scrollbar">
+                    <div style="text-align: center; margin-bottom: 20px; position:relative; width: fit-content; margin-left: auto; margin-right: auto;">
+                        <img id="edit-profile-avatar-preview" src="" alt="Avatar" class="avatar-xl" style="border: 3px solid var(--brand-blue);">
+                        <label for="edit-profile-avatar-input" class="icon-btn" style="position:absolute; bottom:0; right:0; background:white; border-radius:50%; width:30px; height:30px; box-shadow:0 2px 5px rgba(0,0,0,0.2); cursor:pointer; display:flex; justify-content:center; align-items:center;">
+                            <i class="fa-solid fa-camera" style="font-size:14px;"></i>
+                        </label>
+                        <input type="file" id="edit-profile-avatar-input" accept="image/*" hidden>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="edit-profile-name" class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="edit-profile-username" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Flag / Emoji</label>
+                        <input type="text" id="edit-profile-flag" class="form-input" placeholder="e.g. 🇫🇷">
+                    </div>
+
+                    <button id="save-profile-btn" class="primary-btn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CREATE TRIP MODAL -->
+        <div id="create-trip-modal" class="modal-overlay">
+            <div class="modal-content slide-up">
+                <div class="modal-header">
+                    <h3>Nouvelle recommandation</h3>
+                    <button id="close-trip-modal" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body scroll-content hide-scrollbar">
+                    <div class="form-group">
+                        <label>Ville de destination</label>
+                        <input type="text" id="trip-city" class="form-input" placeholder="e.g. Phoenix, Arizona">
+                    </div>
+                    <div class="form-group">
+                        <label>Votre commentaire / recommandation</label>
+                        <textarea id="trip-content" class="form-input" placeholder="Que recommandez-vous de faire ici ?"></textarea>
+                    </div>
+                    <button id="publish-trip-btn" class="primary-btn">Publier la recommandation</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT MODAL -->
+        <div id="chat-modal" class="modal-overlay">
+            <div class="modal-content full-screen slide-right">
+                <div class="modal-header chat-header">
+                    <button id="close-chat-modal" class="icon-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="chat-header-user" id="chat-header-user">
+                        <!-- Chat user injected here -->
+                    </div>
+                    <div class="chat-options-container">
+                        <button class="icon-btn" id="chat-options-btn"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                        <div class="chat-options-menu" id="chat-options-menu">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-body hide-scrollbar" id="chat-messages-container">
+                    <!-- Messages injected here -->
+                </div>
+                <div class="chat-footer" style="position:relative;">
+                    <div id="chat-image-preview-container" style="display:none; position:absolute; bottom:60px; left:20px; background:white; padding:5px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.1); border: 1px solid #eee;">
+                        <img id="chat-image-preview" src="" style="width:100px; height:auto; border-radius:5px;">
+                        <button id="chat-remove-image-btn" class="icon-btn" style="position:absolute; top:-10px; right:-10px; background:white; border-radius:50%; color:#e60033; box-shadow:0 2px 5px rgba(0,0,0,0.2); width:24px; height:24px; display:flex; justify-content:center; align-items:center; font-size:14px;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <input type="file" id="chat-image-input" accept="image/*" hidden>
+                    <button class="icon-btn" id="chat-attach-btn" style="margin-right:10px; color:#777;"><i class="fa-regular fa-image"></i></button>
+                    <input type="text" id="chat-input" placeholder="Message...">
+                    <button id="send-msg-btn" class="icon-btn send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
