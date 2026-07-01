@@ -1,4 +1,3 @@
-// Database Configuration
 const DB_KEY = 'link_social_db_v2';
 
 const predefinedUsers = [
@@ -72,11 +71,11 @@ document.addEventListener('DOMContentLoaded', () => {
 async function loadDataFromServer() {
     try {
         const [msgRes, grpRes, usrRes, pstRes, tripRes] = await Promise.all([
-            fetch('http://localhost:3000/api/messages').catch(() => null),
-            fetch('http://localhost:3000/api/groups').catch(() => null),
-            fetch('http://localhost:3000/api/users').catch(() => null),
-            fetch('http://localhost:3000/api/posts').catch(() => null),
-            fetch('http://localhost:3000/api/trips').catch(() => null)
+            fetch('https://deliveryproject.onrender.com/api/messages').catch(() => null),
+            fetch('https://deliveryproject.onrender.com/api/groups').catch(() => null),
+            fetch('https://deliveryproject.onrender.com/api/users').catch(() => null),
+            fetch('https://deliveryproject.onrender.com/api/posts').catch(() => null),
+            fetch('https://deliveryproject.onrender.com/api/trips').catch(() => null)
         ]);
 
         if (usrRes && usrRes.ok) {
@@ -85,7 +84,7 @@ async function loadDataFromServer() {
                 db.users = uData.users;
             } else {
                 for (const u of db.users) {
-                    await fetch('http://localhost:3000/api/users', {
+                    await fetch('https://deliveryproject.onrender.com/api/users', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(u)
@@ -100,7 +99,7 @@ async function loadDataFromServer() {
                 db.posts = pData.posts;
             } else {
                 for (const p of db.posts) {
-                    await fetch('http://localhost:3000/api/posts', {
+                    await fetch('https://deliveryproject.onrender.com/api/posts', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(p)
@@ -115,7 +114,7 @@ async function loadDataFromServer() {
                 db.trips = tData.trips;
             } else {
                 for (const t of db.trips) {
-                    await fetch('http://localhost:3000/api/trips', {
+                    await fetch('https://deliveryproject.onrender.com/api/trips', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(t)
@@ -137,7 +136,7 @@ async function loadDataFromServer() {
                 });
             } else {
                 for (const msg of db.messages) {
-                    await fetch('http://localhost:3000/api/messages', {
+                    await fetch('https://deliveryproject.onrender.com/api/messages', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(msg)
@@ -491,7 +490,7 @@ window.addReaction = (msgId, emoji) => {
     saveDb();
     renderChatMessages();
 
-    fetch(`http://localhost:3000/api/messages/${msgId}/reactions`, {
+    fetch(`https://deliveryproject.onrender.com/api/messages/${msgId}/reactions`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reactions: reacts })
@@ -505,7 +504,7 @@ window.deleteMessage = (msgId) => {
     renderChatMessages();
     renderMessagesList();
 
-    fetch(`http://localhost:3000/api/messages/${msgId}`, {
+    fetch(`https://deliveryproject.onrender.com/api/messages/${msgId}`, {
         method: 'DELETE'
     }).catch(e => console.error("Erreur suppression", e));
 };
@@ -520,7 +519,7 @@ window.deleteConversation = (otherId) => {
     document.getElementById('chat-modal').classList.remove('active');
     renderMessagesList();
 
-    fetch(`http://localhost:3000/api/messages/conversation/${currentUser.id}/${otherId}`, {
+    fetch(`https://deliveryproject.onrender.com/api/messages/conversation/${currentUser.id}/${otherId}`, {
         method: 'DELETE'
     }).catch(e => console.error("Erreur serveur", e));
 };
@@ -534,7 +533,7 @@ window.leaveGroup = (groupId) => {
     document.getElementById('chat-modal').classList.remove('active');
     renderMessagesList();
 
-    fetch(`http://localhost:3000/api/groups/${groupId}/members`, {
+    fetch(`https://deliveryproject.onrender.com/api/groups/${groupId}/members`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ members: group.members })
@@ -549,8 +548,8 @@ window.deleteGroup = (groupId) => {
     document.getElementById('chat-modal').classList.remove('active');
     renderMessagesList();
 
-    fetch(`http://localhost:3000/api/groups/${groupId}`, { method: 'DELETE' }).catch(e => console.error(e));
-    fetch(`http://localhost:3000/api/messages/group/${groupId}`, { method: 'DELETE' }).catch(e => console.error(e));
+    fetch(`https://deliveryproject.onrender.com/api/groups/${groupId}`, { method: 'DELETE' }).catch(e => console.error(e));
+    fetch(`https://deliveryproject.onrender.com/api/messages/group/${groupId}`, { method: 'DELETE' }).catch(e => console.error(e));
 };
 
 window.deletePost = (postId) => {
@@ -564,7 +563,7 @@ window.deletePost = (postId) => {
         renderProfile();
     }
     
-    fetch(`http://localhost:3000/api/posts/${postId}`, {
+    fetch(`https://deliveryproject.onrender.com/api/posts/${postId}`, {
         method: 'DELETE'
     }).catch(e => console.error("Erreur serveur", e));
 };
@@ -599,7 +598,7 @@ function sendMessage() {
     saveDb();
 
     // Envoi du message au serveur Node.js
-    fetch('http://localhost:3000/api/messages', {
+    fetch('https://deliveryproject.onrender.com/api/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newMsg)
@@ -776,7 +775,7 @@ function publishPost() {
     db.posts.push(newPost);
     saveDb();
     
-    fetch('http://localhost:3000/api/posts', {
+    fetch('https://deliveryproject.onrender.com/api/posts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newPost)
@@ -843,7 +842,7 @@ async function createGroup() {
 
     // Send to server
     try {
-        await fetch('http://localhost:3000/api/groups', {
+        await fetch('https://deliveryproject.onrender.com/api/groups', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(newGroup)
@@ -883,7 +882,7 @@ function saveProfile() {
     
     saveDb();
 
-    fetch(`http://localhost:3000/api/users/${currentUser.id}`, {
+    fetch(`https://deliveryproject.onrender.com/api/users/${currentUser.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(currentUser)
@@ -959,7 +958,7 @@ function publishTrip() {
     db.trips.push(newTrip);
     saveDb();
     
-    fetch('http://localhost:3000/api/trips', {
+    fetch('https://deliveryproject.onrender.com/api/trips', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newTrip)
@@ -975,7 +974,7 @@ window.deleteTrip = (tripId) => {
     saveDb();
     renderTrips(document.getElementById('trip-search-input').value);
     
-    fetch(`http://localhost:3000/api/trips/${tripId}`, {
+    fetch(`https://deliveryproject.onrender.com/api/trips/${tripId}`, {
         method: 'DELETE'
     }).catch(e => console.error(e));
 };
